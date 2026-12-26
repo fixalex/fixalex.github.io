@@ -517,6 +517,10 @@ body.shooting .table-tools { display: none !important; }
         <label>Интернет для Видео наблюдения, руб/мес</label>
         <input type="number" id="inet" value="220" step="0.01" min="0">
       </div>
+      <div class="field">
+        <label>Видеонаблюдение, кВт·ч/сутки</label>
+        <input type="number" id="videoKwh" value="0.2" step="0.01" min="0">
+      </div>
       <div class="field period-field">
         <label>Период расчёта</label>
         <input type="text" id="periodInput" readonly placeholder="Кликните, чтобы выбрать" value="">
@@ -557,7 +561,7 @@ body.shooting .table-tools { display: none !important; }
     </div>
 
     <div class="hint">
-      Введите показания. Потери = главный − сумма гаражей. Интернет — на активных.
+      Введите показания. Потери = главный − сумма гаражей. Интернет и видеонаблюдение — на активных.
       Красная строка = текущее меньше предыдущего (проверьте!).
     </div>
   </div>
@@ -592,6 +596,7 @@ body.shooting .table-tools { display: none !important; }
           <th style="width:80px">Свет, руб</th>
           <th style="width:80px">Потери, руб</th>
           <th style="width:80px">Интернет, руб</th>
+          <th style="width:160px">Расход элек.энергии за Видео наблюдения</th>
           <th style="width:90px">Итого, руб</th>
         </tr>
       </thead>
@@ -606,6 +611,7 @@ body.shooting .table-tools { display: none !important; }
           <td id="sOwn">0</td>
           <td id="sLoss">0</td>
           <td id="sInet">0</td>
+          <td id="sVideo">0</td>
           <td id="sTotal">0</td>
         </tr>
       </tfoot>
@@ -621,6 +627,8 @@ body.shooting .table-tools { display: none !important; }
       <div>Потери: <b id="lKwh" class="num loss">0</b> кВт·ч = <b id="lRub" class="num loss">0</b> руб</div>
       <div>Интернет всего: <b id="iSum" class="num">0</b> руб</div>
       <div>Интернет на человека: <b id="iPer" class="num">0</b> руб</div>
+      <div>Видеонаблюдение всего: <b id="vSum" class="num">0</b> руб</div>
+      <div>Видеонаблюдение на человека: <b id="vPer" class="num">0</b> руб</div>
       <div>Статус: <span id="status" class="badge ok">нет потерь</span></div>
     </div>
   </div>
@@ -657,7 +665,7 @@ body.shooting .table-tools { display: none !important; }
     <label class="checkbox-row">
       <input type="checkbox" id="editDisabled">
       <span>🚫 Отключён от интернета
-        <span class="small-note">Не участвует в интернете. Потери и свет — как обычно.</span>
+        <span class="small-note">Не участвует в интернете и видеонаблюдении. Потери и свет — как обычно.</span>
       </span>
     </label>
     <div class="btns">
@@ -728,7 +736,8 @@ body.shooting .table-tools { display: none !important; }
     <h3>❓ Помощь / Инструкция</h3>
 
     <div class="help-block"><b>1. Настройки сверху</b><br>
-      Тариф (5,46 ₽), показания главного счётчика, интернет (220 ₽/мес), период расчёта.
+      Тариф (5,46 ₽), показания главного счётчика, интернет (220 ₽/мес),
+      видеонаблюдение (0,2 кВт·ч/сутки), период расчёта.
     </div>
 
     <div class="help-block"><b>2. Период расчёта</b><br>
@@ -747,23 +756,32 @@ body.shooting .table-tools { display: none !important; }
       Если Тек меньше Пред — строка <b>краснеет</b>.
     </div>
 
-    <div class="help-block"><b>4. Кнопки над таблицей</b><br>
+    <div class="help-block"><b>4. Видеонаблюдение</b><br>
+      В поле <b>«Видеонаблюдение, кВт·ч/сутки»</b> укажите суточное потребление
+      (по умолчанию 0,2). Приложение умножает его на количество дней выбранного
+      периода и на тариф — получается сумма за свет видеонаблюдения.
+      Она распределяется <b>поровну на активных</b> (тех, кто платит интернет)
+      и показывается в столбце <b>«Расход элек.энергии за Видео наблюдения»</b>.
+    </div>
+
+    <div class="help-block"><b>5. Кнопки над таблицей</b><br>
       <b>«➕ Добавить пользователя»</b> — слева. <b>«↪ Тек. → Пред.»</b> — справа.
     </div>
 
-    <div class="help-block"><b>5. Откат — Ctrl+Z</b><br>
+    <div class="help-block"><b>6. Откат — Ctrl+Z</b><br>
       Нажмите <b>Ctrl+Z</b> (на Mac — <b>Cmd+Z</b>), чтобы откатить последнее изменение.
     </div>
 
-    <div class="help-block"><b>6. Автосохранение</b><br>
+    <div class="help-block"><b>7. Автосохранение</b><br>
       Круглая кнопка 💾 внизу справа. Серая — выключено. Зелёная — включено.
     </div>
 
-    <div class="help-block"><b>7. Отключённые от интернета</b><br>
-      Галочка в редакторе. Такие люди <b>не платят за интернет</b>, но свет и потери считаются как обычно.
+    <div class="help-block"><b>8. Отключённые от интернета</b><br>
+      Галочка в редакторе. Такие люди <b>не платят за интернет и видеонаблюдение</b>,
+      но свет и потери считаются как обычно.
     </div>
 
-    <div class="help-block"><b>8. Скриншот</b><br>
+    <div class="help-block"><b>9. Скриншот</b><br>
       Кнопка «📸 Сделать скриншот» — сохраняет PNG с периодом и количеством месяцев.
     </div>
 
@@ -796,7 +814,7 @@ var MONTH_NAMES = [
 
 var state = {
   tariff: 5.46, mainPrev: 0, mainCur: 0,
-  lossMode: "percent", inet: 220, months: 1,
+  lossMode: "percent", inet: 220, videoKwh: 0.2, months: 1,
   users: [], autosave: false,
   periodFromMonth: null, periodFromYear: null,
   periodToMonth: null, periodToYear: null
@@ -810,9 +828,6 @@ var historyLock = false;
 
 /* ============================================================
    ПЕРИОД — переменные
-   periodPicking:
-     'from' — ждём клик по началу (после 1-го клика переходит в 'to')
-     'to'   — ждём клик по концу (после 2-го клика переходит в 'from')
    ============================================================ */
 var periodFromMonth = new Date().getMonth() + 1;
 var periodFromYear  = new Date().getFullYear();
@@ -823,6 +838,21 @@ var periodPicking   = 'from';
 
 function isMobile() {
   return window.matchMedia("(max-width: 700px)").matches;
+}
+
+/* ============================================================
+   ДНИ ПЕРИОДА
+   ============================================================ */
+function daysInPeriod() {
+  var days = 0;
+  var y = periodFromYear, m = periodFromMonth;
+  var endY = periodToYear, endM = periodToMonth;
+  while (y < endY || (y === endY && m <= endM)) {
+    days += new Date(y, m, 0).getDate();
+    m++;
+    if (m > 12) { m = 1; y++; }
+  }
+  return days;
 }
 
 /* ============================================================
@@ -899,7 +929,6 @@ function renderPeriodGrid() {
     })(m);
   }
 
-  /* Обновляем подсказку */
   var hint = document.getElementById('ppHint');
   if (hint) {
     if (periodPicking === 'from') {
@@ -910,26 +939,17 @@ function renderPeriodGrid() {
   }
 }
 
-/* ============================================================
-   ЛОГИКА КЛИКОВ — 1-я версия:
-   • 1-й клик → начало
-   • 2-й клик → конец (диапазон)
-   • 3-й клик → новое начало
-   ============================================================ */
 function clickMonth(month) {
   if (periodPicking === 'from') {
-    // Установить начало
     periodFromMonth = month;
     periodFromYear  = calendarYear;
     periodToMonth   = month;
     periodToYear    = calendarYear;
     periodPicking = 'to';
   } else {
-    // Установить конец
     var a = periodFromYear * 12 + periodFromMonth;
     var b = calendarYear * 12 + month;
     if (b < a) {
-      // Кликнули раньше начала — меняем местами
       periodToMonth   = periodFromMonth;
       periodToYear    = periodFromYear;
       periodFromMonth = month;
@@ -1018,6 +1038,7 @@ function pushHistory() {
       mainCur: parseFloat(document.getElementById('mainCur').value) || 0,
       lossMode: document.getElementById('lossMode').value,
       inet: parseFloat(document.getElementById('inet').value) || 0,
+      videoKwh: parseFloat(document.getElementById('videoKwh').value) || 0,
       months: parseInt(document.getElementById('months').value) || 1,
       periodFromMonth: periodFromMonth,
       periodFromYear:  periodFromYear,
@@ -1042,6 +1063,7 @@ function undoAction() {
     document.getElementById('mainCur').value = s.mainCur;
     document.getElementById('lossMode').value = s.lossMode;
     document.getElementById('inet').value = s.inet;
+    if (s.videoKwh !== undefined) document.getElementById('videoKwh').value = s.videoKwh;
     if (s.periodFromMonth) periodFromMonth = s.periodFromMonth;
     if (s.periodFromYear)  periodFromYear  = s.periodFromYear;
     if (s.periodToMonth)   periodToMonth   = s.periodToMonth;
@@ -1050,6 +1072,7 @@ function undoAction() {
   } catch(e) { console.error(e); }
   updatePeriodText();
   renderRows();
+  rebuildMobileCards();
   calculate();
   historyLock = false;
   showToast("↶ Откат выполнен (" + history.length + " в истории)");
@@ -1080,6 +1103,7 @@ function loadFromStorage() {
     state.mainCur  = parseFloat(d.mainCur)  || 0;
     state.lossMode = d.lossMode || "percent";
     state.inet     = parseFloat(d.inet)     || 220;
+    state.videoKwh = (d.videoKwh !== undefined) ? (parseFloat(d.videoKwh) || 0) : 0.2;
     state.months   = parseInt(d.months)     || 1;
     state.autosave = !!d.autosave;
 
@@ -1108,6 +1132,7 @@ function saveAll(showNote) {
     state.mainCur  = parseFloat(document.getElementById('mainCur').value) || 0;
     state.lossMode = document.getElementById('lossMode').value;
     state.inet     = parseFloat(document.getElementById('inet').value) || 0;
+    state.videoKwh = parseFloat(document.getElementById('videoKwh').value) || 0;
     state.months   = parseInt(document.getElementById('months').value) || 1;
     state.periodFromMonth = periodFromMonth;
     state.periodFromYear  = periodFromYear;
@@ -1172,9 +1197,11 @@ function renderAll() {
     document.getElementById('mainCur').value  = state.mainCur;
     document.getElementById('lossMode').value = state.lossMode;
     document.getElementById('inet').value     = state.inet;
+    document.getElementById('videoKwh').value = state.videoKwh;
     updatePeriodText();
   } catch(e) { console.error(e); }
   renderRows();
+  rebuildMobileCards();
   calculate();
   updateAutosaveUI();
 }
@@ -1197,6 +1224,7 @@ function renderRows() {
       '<td class="own num">0</td>' +
       '<td class="loss num">0</td>' +
       '<td class="inet num inet-cell">0</td>' +
+      '<td class="video num">0</td>' +
       '<td class="total num">0</td>';
     tbody.appendChild(tr);
   });
@@ -1251,6 +1279,7 @@ function buildMobileCards() {
         '<div class="k">Свет, ₽</div>         <div class="v" id="mown_' + i + '">0</div>' +
         '<div class="k">Потери, ₽</div>       <div class="v" id="mloss_' + i + '">0</div>' +
         '<div class="k">Интернет, ₽</div>     <div class="v" id="minet_' + i + '">0</div>' +
+        '<div class="k">Видеонабл., ₽</div>   <div class="v" id="mvideo_' + i + '">0</div>' +
         '<div class="total-row"><span>Итого:</span> <span id="mtotal_' + i + '">0</span></div>' +
       '</div>';
 
@@ -1294,6 +1323,7 @@ function updateMobileCardsTexts() {
     set('mown_' + i,   tr.querySelector('.own').textContent);
     set('mloss_' + i,  tr.querySelector('.loss').textContent);
     set('minet_' + i,  tr.querySelector('.inet').textContent);
+    set('mvideo_' + i, tr.querySelector('.video').textContent);
     set('mtotal_' + i, tr.querySelector('.total').textContent);
 
     var card = document.getElementById('mcard_' + i);
@@ -1559,6 +1589,7 @@ function calculate() {
     var mainPrev = parseFloat(document.getElementById('mainPrev').value) || 0;
     var lossMode = document.getElementById('lossMode').value;
     var inetM    = parseFloat(document.getElementById('inet').value) || 0;
+    var videoKwh = parseFloat(document.getElementById('videoKwh').value) || 0;
     var months   = parseInt(document.getElementById('months').value) || 1;
     if (months < 1) months = 1;
 
@@ -1591,6 +1622,13 @@ function calculate() {
     var mainSum = mainCons * tariff;
     var inetTotal = inetM * months;
     var inetPer = Nactive > 0 ? inetTotal / Nactive : 0;
+
+    /* === Видеонаблюдение: кВт·ч/сутки × дни периода × тариф === */
+    var days = daysInPeriod();
+    var videoTotalKwh = videoKwh * days;
+    var videoTotalRub = videoTotalKwh * tariff;
+    var videoPer = Nactive > 0 ? videoTotalRub / Nactive : 0;
+
     var sumOwnCalc = 0, sumLossCalc = 0, sumTotalCalc = 0;
     var equalShare = (lossMode === 'equal' && N > 0) ? (lossRub / N) : 0;
 
@@ -1600,12 +1638,14 @@ function calculate() {
       var perc = sumCons > 0 ? (cons / sumCons * 100) : 0;
       var own  = cons * tariff;
       var loss = (lossMode === 'equal') ? equalShare : (sumCons > 0 ? (perc / 100) * lossRub : 0);
-      var inetShare = isOffInet ? 0 : inetPer;
-      var total = own + loss + inetShare;
+      var inetShare  = isOffInet ? 0 : inetPer;
+      var videoShare = isOffInet ? 0 : videoPer;
+      var total = own + loss + inetShare + videoShare;
 
       tr.querySelector('.perc').textContent  = fmt(perc);
       tr.querySelector('.own').textContent   = fmt(own);
       tr.querySelector('.loss').textContent  = fmt(loss);
+
       var inetCell = tr.querySelector('.inet');
       if (isOffInet) {
         inetCell.textContent = "—";
@@ -1616,6 +1656,18 @@ function calculate() {
         inetCell.style.color = "";
         inetCell.style.fontStyle = "";
       }
+
+      var videoCell = tr.querySelector('.video');
+      if (isOffInet) {
+        videoCell.textContent = "—";
+        videoCell.style.color = "#999";
+        videoCell.style.fontStyle = "italic";
+      } else {
+        videoCell.textContent = fmt(videoShare);
+        videoCell.style.color = "";
+        videoCell.style.fontStyle = "";
+      }
+
       tr.querySelector('.total').textContent = fmt(total);
       sumOwnCalc   += own;
       sumLossCalc  += loss;
@@ -1627,6 +1679,7 @@ function calculate() {
     document.getElementById('sOwn').textContent   = fmt(sumOwnCalc);
     document.getElementById('sLoss').textContent  = fmt(sumLossCalc);
     document.getElementById('sInet').textContent  = fmt(inetTotal);
+    document.getElementById('sVideo').textContent = fmt(videoTotalRub);
     document.getElementById('sTotal').textContent = fmt(sumTotalCalc);
 
     document.getElementById('mCons').textContent = fmt(mainCons);
@@ -1635,6 +1688,8 @@ function calculate() {
     document.getElementById('lRub').textContent  = fmt(lossRub);
     document.getElementById('iSum').textContent  = fmt(inetTotal);
     document.getElementById('iPer').textContent  = fmt(inetPer);
+    document.getElementById('vSum').textContent  = fmt(videoTotalRub);
+    document.getElementById('vPer').textContent  = fmt(videoPer);
 
     var st = document.getElementById('status');
     if (Math.abs(lossKwh) < 0.0001) { st.textContent = 'потерь нет'; st.className = 'badge ok'; }
@@ -1731,7 +1786,7 @@ function resetAll() {
   if (!confirm("Удалить ВСЁ и вернуть стандартный список?")) return;
   pushHistory();
   state.tariff = 5.46; state.mainPrev = 0; state.mainCur = 0;
-  state.lossMode = "percent"; state.inet = 220; state.months = 1;
+  state.lossMode = "percent"; state.inet = 220; state.videoKwh = 0.2; state.months = 1;
 
   var now = new Date();
   periodFromMonth = now.getMonth() + 1;
@@ -1741,7 +1796,6 @@ function resetAll() {
 
   state.users = DEFAULT_OWNERS.map(function(n){ return { name: n, prev: 0, cur: 0, disabled: false }; });
   renderAll();
-  rebuildMobileCards();
   saveAll(false);
   showToast("❌ Всё сброшено (можно откатить Ctrl+Z)");
 }
@@ -1775,6 +1829,7 @@ function importJSON(ev) {
       state.mainCur  = parseFloat(d.mainCur)  || 0;
       state.lossMode = d.lossMode || "percent";
       state.inet     = parseFloat(d.inet)     || 220;
+      state.videoKwh = (d.videoKwh !== undefined) ? (parseFloat(d.videoKwh) || 0) : 0.2;
       state.months   = parseInt(d.months)     || 1;
       state.autosave = !!d.autosave;
 
@@ -1787,7 +1842,6 @@ function importJSON(ev) {
         return { name: (u && u.name) ? u.name : "—", prev: (u && u.prev) || 0, cur: (u && u.cur) || 0, disabled: !!(u && u.disabled) };
       });
       renderAll();
-      rebuildMobileCards();
       saveAll();
     } catch(err) { alert("Ошибка чтения: " + err.message); }
   };
