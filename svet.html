@@ -595,7 +595,7 @@ body.shooting .table-tools { display: none !important; }
           <th style="width:70px">Доля, %</th>
           <th style="width:80px">Свет, руб</th>
           <th style="width:80px">Потери, руб</th>
-          <th style="width:80px">Интернет, руб</th>
+          <th style="width:140px">Интернет для Видео наблюдения</th>
           <th style="width:160px">Расход элек.энергии за Видео наблюдения</th>
           <th style="width:90px">Итого, руб</th>
         </tr>
@@ -625,8 +625,8 @@ body.shooting .table-tools { display: none !important; }
       <div>Расход главного: <b id="mCons" class="num">0</b> кВт·ч</div>
       <div>Сумма по главному: <b id="mSum" class="num">0</b> руб</div>
       <div>Потери: <b id="lKwh" class="num loss">0</b> кВт·ч = <b id="lRub" class="num loss">0</b> руб</div>
-      <div>Интернет всего: <b id="iSum" class="num">0</b> руб</div>
-      <div>Интернет на человека: <b id="iPer" class="num">0</b> руб</div>
+      <div>Интернет для Видео наблюдения всего: <b id="iSum" class="num">0</b> руб</div>
+      <div>Интернет для Видео наблюдения на человека: <b id="iPer" class="num">0</b> руб</div>
       <div>Видеонаблюдение всего: <b id="vSum" class="num">0</b> руб</div>
       <div>Видеонаблюдение на человека: <b id="vPer" class="num">0</b> руб</div>
       <div>Статус: <span id="status" class="badge ok">нет потерь</span></div>
@@ -1278,7 +1278,7 @@ function buildMobileCards() {
         '<div class="k">Доля, %</div>         <div class="v" id="mperc_' + i + '">0</div>' +
         '<div class="k">Свет, ₽</div>         <div class="v" id="mown_' + i + '">0</div>' +
         '<div class="k">Потери, ₽</div>       <div class="v" id="mloss_' + i + '">0</div>' +
-        '<div class="k">Интернет, ₽</div>     <div class="v" id="minet_' + i + '">0</div>' +
+        '<div class="k">Интернет для Видео наблюдения</div>     <div class="v" id="minet_' + i + '">0</div>' +
         '<div class="k">Электр. видео</div>   <div class="v" id="mvideo_' + i + '">0</div>' +
         '<div class="total-row"><span>Итого:</span> <span id="mtotal_' + i + '">0</span></div>' +
       '</div>';
